@@ -1,11 +1,12 @@
 pipeline {
+agent any // Jenkins will be able to select all available agents
 environment { // Declaration of environment variables
 DOCKER_ID = "keriboul" // replace this with your docker-id
 MOVIE_IMAGE = "movie-service"
 CAST_IMAGE = "cast-service"
 DOCKER_TAG = "v.${BUILD_ID}.0" // we will tag our images with the current build in order to increment the value by 1 with each new build
 }
-agent any // Jenkins will be able to select all available agents
+
 
 stages {
         stage(' Docker Build'){ // docker build image stage
@@ -34,7 +35,7 @@ stages {
 
                 script {
                 sh '''
-                docker login -u $DOCKER_ID -p $DOCKER_PASS
+                echo "$DOCKER_PASS" | docker login --username "$DOCKER_ID" --password-stdin
                 docker push $DOCKER_ID/$MOVIE_IMAGE:$DOCKER_TAG
                 docker push $DOCKER_ID/$CAST_IMAGE:$DOCKER_TAG
                 '''
@@ -51,14 +52,10 @@ stage('Deploiement en dev'){
             steps {
                 script {
                 sh '''
-                rm -Rf .kube
-                mkdir .kube
-                ls
-                cat $KUBECONFIG > .kube/config
-                cp charts/values.yaml values.yml
-                cat values.yml
-                sed -i "s+tag.*+tag: ${DOCKER_TAG}+g" values.yml
-                helm upgrade --install app charts --values=values.yml --set service.nodePort=30007 --namespace dev
+                mkdir -p .kube
+                cp "$KUBECONFIG" .kube/config
+                export KUBECONFIG="$WORKSPACE/.kube/config"
+                helm upgrade --install app charts --values charts/values.yaml --set movieService.image.tag=$DOCKER_TAG --set castService.image.tag=$DOCKER_TAG --namespace dev --create-namespace
                 '''
                 }
             }
@@ -71,14 +68,10 @@ stage('Deploiement en staging'){
             steps {
                 script {
                 sh '''
-                rm -Rf .kube
-                mkdir .kube
-                ls
-                cat $KUBECONFIG > .kube/config
-                cp charts/values.yaml values.yml
-                cat values.yml
-                sed -i "s+tag.*+tag: ${DOCKER_TAG}+g" values.yml
-                helm upgrade --install app charts --values=values.yml --set service.nodePort=30008 --namespace staging
+                mkdir -p .kube
+                cp "$KUBECONFIG" .kube/config
+                export KUBECONFIG="$WORKSPACE/.kube/config"
+                helm upgrade --install app charts --values charts/values.yaml --set movieService.image.tag=$DOCKER_TAG --set castService.image.tag=$DOCKER_TAG --namespace staging --create-namespace
                 '''
                 }
             }
@@ -91,21 +84,17 @@ stage('Deploiement en QA'){
             steps {
                 script {
                 sh '''
-                rm -Rf .kube
-                mkdir .kube
-                ls
-                cat $KUBECONFIG > .kube/config
-                cp charts/values.yaml values.yml
-                cat values.yml
-                sed -i "s+tag.*+tag: ${DOCKER_TAG}+g" values.yml
-                helm upgrade --install app charts --values=values.yml --set service.nodePort=30009 --namespace qa
+                mkdir -p .kube
+                cp "$KUBECONFIG" .kube/config
+                export KUBECONFIG="$WORKSPACE/.kube/config"
+                helm upgrade --install app charts --values charts/values.yaml --set movieService.image.tag=$DOCKER_TAG --set castService.image.tag=$DOCKER_TAG --namespace qa --create-namespace
                 '''
                 }
             }
         }
 stage('Deploiement en prod'){
   
-		// Le déploiement est autorisé uniquement depuis master
+                // Le déploiement est autorisé uniquement depuis master
 
                 when {
                     expression {
@@ -114,7 +103,7 @@ stage('Deploiement en prod'){
                                env.GIT_BRANCH == 'master'
                     }
                 }
-	
+
         environment
         {
         KUBECONFIG = credentials("config") // we retrieve  kubeconfig from secret file called config saved on jenkins
@@ -128,14 +117,10 @@ stage('Deploiement en prod'){
                         
                 script {
                 sh '''
-                rm -Rf .kube
-                mkdir .kube
-                ls
-                cat $KUBECONFIG > .kube/config
-                cp charts/values.yaml values.yml
-                cat values.yml
-                sed -i "s+tag.*+tag: ${DOCKER_TAG}+g" values.yml
-                helm upgrade --install app charts --values=values.yml --set service.nodePort=30010 --namespace prod
+                mkdir -p .kube
+                cp "$KUBECONFIG" .kube/config
+                export KUBECONFIG="$WORKSPACE/.kube/config"
+                helm upgrade --install app charts --values charts/values.yaml --set movieService.image.tag=$DOCKER_TAG --set castService.image.tag=$DOCKER_TAG --namespace prod --create-namespace
                 '''
                 }
             }

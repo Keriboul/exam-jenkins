@@ -4,11 +4,17 @@
 
 replicaCount: 3
 
-image:
-  repository: keriboul/fastapiapp
-  pullPolicy: IfNotPresent
-  # Overrides the image tag whose default is the chart appVersion.
-  tag: "latest"
+movieService:
+  image:
+    repository: keriboul/movie-service
+    pullPolicy: IfNotPresent
+    tag: latest   # Overrides the image tag whose default is the chart appVersion.
+
+castService:
+  image:
+    repository: keriboul/cast-service
+    pullPolicy: IfNotPresent
+    tag: latest   # Overrides the image tag whose default is the chart appVersion.
 
 imagePullSecrets: 
   - name: "regcred"
@@ -44,16 +50,16 @@ service:
   targetPort: 8000
 
 ingress:
-  enabled: false
-  className: ""
+  enabled: true
+  className: nginx
   annotations: {}
     # kubernetes.io/ingress.class: nginx
     # kubernetes.io/tls-acme: "true"
   hosts:
-    - host: chart-example.local
+    - host: movieapp.cours-liora.abrdns.com
       paths:
         - path: /
-          pathType: ImplementationSpecific
+          pathType: Prefix
   tls: []
   #  - secretName: chart-example-tls
   #    hosts:
