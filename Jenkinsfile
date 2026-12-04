@@ -106,9 +106,14 @@ stage('Deploiement en QA'){
 stage('Deploiement en prod'){
   
 		// Le déploiement est autorisé uniquement depuis master
-		when {
-			branch 'master'
-		}
+
+                when {
+                    expression {
+                        return env.BRANCH_NAME == 'master' ||
+                               env.GIT_BRANCH == 'origin/master' ||
+                               env.GIT_BRANCH == 'master'
+                    }
+                }
 	
         environment
         {
