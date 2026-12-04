@@ -16,8 +16,6 @@ castService:
     pullPolicy: IfNotPresent
     tag: latest   # Overrides the image tag whose default is the chart appVersion.
 
-imagePullSecrets: 
-  - name: "regcred"
 nameOverride: ""
 fullnameOverride: ""
 
