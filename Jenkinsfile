@@ -58,7 +58,7 @@ stage('Deploiement en dev'){
                 cp charts/values.yaml values.yml
                 cat values.yml
                 sed -i "s+tag.*+tag: ${DOCKER_TAG}+g" values.yml
-                helm upgrade --install app charts --values=values.yml --namespace dev
+                helm upgrade --install app charts --values=values.yml --set service.nodePort=30007 --namespace dev
                 '''
                 }
             }
@@ -78,7 +78,7 @@ stage('Deploiement en staging'){
                 cp charts/values.yaml values.yml
                 cat values.yml
                 sed -i "s+tag.*+tag: ${DOCKER_TAG}+g" values.yml
-                helm upgrade --install app charts --values=values.yml --namespace staging
+                helm upgrade --install app charts --values=values.yml --set service.nodePort=30008 --namespace staging
                 '''
                 }
             }
@@ -98,7 +98,7 @@ stage('Deploiement en QA'){
                 cp charts/values.yaml values.yml
                 cat values.yml
                 sed -i "s+tag.*+tag: ${DOCKER_TAG}+g" values.yml
-                helm upgrade --install app charts --values=values.yml --namespace qa
+                helm upgrade --install app charts --values=values.yml --set service.nodePort=30009 --namespace qa
                 '''
                 }
             }
@@ -130,7 +130,7 @@ stage('Deploiement en prod'){
                 cp charts/values.yaml values.yml
                 cat values.yml
                 sed -i "s+tag.*+tag: ${DOCKER_TAG}+g" values.yml
-                helm upgrade --install app charts --values=values.yml --namespace prod
+                helm upgrade --install app charts --values=values.yml --set service.nodePort=30010 --namespace prod
                 '''
                 }
             }
